@@ -98,8 +98,16 @@ jobs:
         run: |
           set -euo pipefail
           APK="out/${{ matrix.module }}.apk"
-          if ! unzip -l "$APK" | grep -qE 'META-INF/(CERT|.*\.(RSA|DSA|EC))'; then
-            echo "::error::$APK does not look signed"
+          # 现代 AGP 默认只产生 v2/v3 签名，META-INF 里没有证书条目，
+          # 所以必须用 apksigner 验证，不能靠 unzip 找 CERT.RSA。
+          APKSIGNER="${ANDROID_HOME}/build-tools/34.0.0/apksigner"
+          if [ ! -x "$APKSIGNER" ]; then
+            APKSIGNER="$(find "${ANDROID_HOME}/build-tools" -name apksigner -type f | sort -V | tail -n 1)"
+          fi
+          echo "using: $APKSIGNER"
+          "$APKSIGNER" verify --verbose "$APK"
+          if ! "$APKSIGNER" verify "$APK"; then
+            echo "::error::$APK failed signature verification"
             exit 1
           fi
           echo "$APK is signed"
