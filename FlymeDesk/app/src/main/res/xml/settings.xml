@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    android:key="root">
+
+    <PreferenceCategory android:title="@string/sec_launcher">
+        <EditTextPreference
+            android:key="launcher_pkg"
+            android:title="Flyme 桌面包名"
+            android:summary="@string/hint_launcher"
+            android:dialogMessage="@string/hint_launcher" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/sec_grid">
+        <ListPreference
+            android:key="grid_cols"
+            android:title="每行图标个数"
+            android:summary="@string/hint_cols"
+            android:entries="@array/cols_entries"
+            android:entryValues="@array/cols_values"
+            android:defaultValue="0" />
+
+        <EditTextPreference
+            android:key="icon_size_dp"
+            android:title="图标大小 (dp)"
+            android:summary="@string/hint_icon"
+            android:defaultValue="0"
+            android:inputType="number" />
+
+        <ListPreference
+            android:key="show_label"
+            android:title="显示应用名称"
+            android:summary="@string/hint_label"
+            android:entries="@array/label_entries"
+            android:entryValues="@array/label_values"
+            android:defaultValue="auto" />
+
+        <ListPreference
+            android:key="label_color"
+            android:title="文字颜色"
+            android:summary="@string/hint_color"
+            android:entries="@array/color_entries"
+            android:entryValues="@array/color_values"
+            android:defaultValue="auto" />
+
+        <EditTextPreference
+            android:key="window_height_pct"
+            android:title="抽屉窗口高度 (%)"
+            android:summary="@string/hint_height"
+            android:defaultValue="0"
+            android:inputType="number" />
+
+        <EditTextPreference
+            android:key="blur_radius"
+            android:title="窗口背景模糊"
+            android:summary="@string/hint_blur"
+            android:defaultValue="0"
+            android:inputType="number" />
+
+        <EditTextPreference
+            android:key="grid_top_pad"
+            android:title="网格顶部留白 (dp)"
+            android:summary="@string/hint_pad"
+            android:defaultValue="0"
+            android:inputType="number" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/sec_pay">
+        <EditTextPreference
+            android:key="quick_pay_pkgs"
+            android:title="支付方式"
+            android:summary="@string/hint_pay"
+            android:defaultValue="com.tencent.mm,com.eg.android.AlipayGphone" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="自定义背景">
+        <Preference
+            android:key="pick_bg"
+            android:title="从相册选择背景图"
+            android:summary="选好后文件会被拷进模块私有目录，桌面直接读取" />
+        <Preference
+            android:key="bg_image"
+            android:title="当前背景图路径"
+            android:summary="@string/hint_bg" />
+        <Preference
+            android:key="clear_bg"
+            android:title="清除自定义背景" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="诊断">
+        <CheckBoxPreference
+            android:key="trace_enabled"
+            android:title="打印类名探针（TRACE）"
+            android:summary="打开后会在 logcat 输出桌面真实类名，用于适配新版 Flyme"
+            android:defaultValue="true" />
+        <Preference
+            android:key="open_trace"
+            android:title="查看 TRACE 日志" />
+        <Preference
+            android:key="reset_all"
+            android:title="恢复默认设置" />
+    </PreferenceCategory>
+
+</PreferenceScreen>

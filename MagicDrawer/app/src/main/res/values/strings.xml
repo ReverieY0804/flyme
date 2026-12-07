@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">魔法抽屉</string>
+    <string name="a11y_desc">用于在桌面双击返回键或按最近任务键时，直接唤起魔法抽屉。本服务不会读取屏幕上的任何内容。</string>
+</resources>

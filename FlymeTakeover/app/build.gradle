@@ -1,0 +1,35 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.flymetakeover.module'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'com.flymetakeover.module'
+        minSdk 31
+        targetSdk 36
+        versionCode 1
+        versionName '0.1.0'
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+
+dependencies {
+    // libxposed API 102（LSPosed 新版）。仅编译期使用，不打进 APK。
+    compileOnly 'io.github.libxposed:api:102.0.0'
+}

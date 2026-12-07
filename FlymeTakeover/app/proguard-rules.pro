@@ -1,0 +1,4 @@
+-keep class com.flymetakeover.module.xposed.** { *; }
+-keep class com.flymetakeover.module.core.** { *; }
+-dontwarn org.lsposed.**
+-dontwarn de.robv.**

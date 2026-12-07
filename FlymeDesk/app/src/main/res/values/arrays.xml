@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="cols_entries">
+        <item>不修改</item>
+        <item>4 个</item>
+        <item>5 个</item>
+        <item>6 个</item>
+    </string-array>
+    <string-array name="cols_values">
+        <item>0</item>
+        <item>4</item>
+        <item>5</item>
+        <item>6</item>
+    </string-array>
+
+    <string-array name="label_entries">
+        <item>自动（不改）</item>
+        <item>显示</item>
+        <item>隐藏</item>
+    </string-array>
+    <string-array name="label_values">
+        <item>auto</item>
+        <item>true</item>
+        <item>false</item>
+    </string-array>
+
+    <string-array name="color_entries">
+        <item>自动</item>
+        <item>白色</item>
+        <item>黑色</item>
+    </string-array>
+    <string-array name="color_values">
+        <item>auto</item>
+        <item>white</item>
+        <item>black</item>
+    </string-array>
+</resources>

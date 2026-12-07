@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <PreferenceCategory android:title="目标桌面">
+        <EditTextPreference
+            android:key="target_launcher_pkg"
+            android:title="第三方桌面包名"
+            android:summary="例如 com.miui.home（小米桌面）/ com.teslacoilsw.launcher（Nova）"
+            android:defaultValue="com.miui.home" />
+        <Preference
+            android:key="apply_home"
+            android:title="立即设为默认桌面（需 root）" />
+        <Preference
+            android:key="show_homes"
+            android:title="查看已安装的桌面" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="接管方式">
+        <CheckBoxPreference
+            android:key="force_home"
+            android:title="拦截 Home / 返回桌面"
+            android:summary="把 HOME 意图强制指向第三方桌面（需勾选系统框架作用域）"
+            android:defaultValue="true" />
+        <CheckBoxPreference
+            android:key="disable_flyme_desktop"
+            android:title="冻结 Flyme 桌面"
+            android:summary="pm disable-user，需要 root（SukiSU / KernelSU / Magisk）"
+            android:defaultValue="false" />
+        <CheckBoxPreference
+            android:key="wallpaper_bridge"
+            android:title="桥接 Flyme 壁纸目录"
+            android:defaultValue="false" />
+        <CheckBoxPreference
+            android:key="flyme_icons"
+            android:title="使用 Flyme 图标（实验）"
+            android:defaultValue="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="诊断">
+        <CheckBoxPreference
+            android:key="trace_enabled"
+            android:title="输出日志"
+            android:defaultValue="true" />
+    </PreferenceCategory>
+
+</PreferenceScreen>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Flyme 桌面定制</string>
+    <string name="trace_title">类名探针（TRACE）</string>
+
+    <string name="sec_launcher">桌面包名</string>
+    <string name="hint_launcher">留空自动发现；填日志里 TRACE 出来的包名</string>
+
+    <string name="sec_grid">抽屉 / 图标布局</string>
+    <string name="hint_cols">每行图标个数：0 = 不改，可选 4 / 5 / 6</string>
+    <string name="hint_icon">图标大小（dp），0 = 不改</string>
+    <string name="hint_label">显示应用名：auto / true / false</string>
+    <string name="hint_color">文字颜色：auto / white / black</string>
+    <string name="hint_height">抽屉窗口高度百分比（30-100），0 = 不改</string>
+    <string name="hint_blur">背景模糊半径（px），0 = 不模糊</string>
+    <string name="hint_pad">网格顶部留白（dp）</string>
+    <string name="hint_bg">未设置；设置后抽屉背景使用这张图</string>
+
+    <string name="sec_pay">支付方式</string>
+    <string name="hint_pay">搜索框右侧显示的支付方式包名，逗号分隔</string>
+
+    <string name="save">保存</string>
+    <string name="saved">已保存，重启桌面生效</string>
+    <string name="restart_launcher">重启桌面</string>
+</resources>

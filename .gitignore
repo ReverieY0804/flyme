@@ -1,0 +1,25 @@
+# Build / IDE / emulator artifacts
+.gradle/
+**/build/
+*.iml
+.idea/
+local.properties
+.cxx/
+captures/
+*.apk
+*.aab
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Local verification output / scratch
+dist/
+_chk/
+_ota_work/
+*.db
+
+# OS
+Thumbs.db
+.DS_Store
