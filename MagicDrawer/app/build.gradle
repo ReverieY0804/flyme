@@ -18,6 +18,27 @@ android {
         buildConfig true
     }
 
+    signingConfigs {
+        release {
+            if (System.getenv('FLYME_KEYSTORE')) {
+                storeFile file(System.getenv('FLYME_KEYSTORE'))
+                storePassword System.getenv('FLYME_KEYSTORE_PASSWORD') ?: 'android'
+                keyAlias System.getenv('FLYME_KEY_ALIAS') ?: 'androiddebugkey'
+                keyPassword System.getenv('FLYME_KEY_PASSWORD') ?: 'android'
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (System.getenv('FLYME_KEYSTORE')) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17

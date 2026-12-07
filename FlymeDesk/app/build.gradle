@@ -19,10 +19,25 @@ android {
         buildConfig true
     }
 
+    signingConfigs {
+        release {
+            if (System.getenv('FLYME_KEYSTORE')) {
+                storeFile file(System.getenv('FLYME_KEYSTORE'))
+                storePassword System.getenv('FLYME_KEYSTORE_PASSWORD') ?: 'android'
+                keyAlias System.getenv('FLYME_KEY_ALIAS') ?: 'androiddebugkey'
+                keyPassword System.getenv('FLYME_KEY_PASSWORD') ?: 'android'
+            }
+        }
+    }
+
     buildTypes {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            // CI 用临时 keystore 签名；未提供时保持未签名（可编译但不可直接安装）
+            if (System.getenv('FLYME_KEYSTORE')) {
+                signingConfig signingConfigs.release
+            }
         }
     }
 

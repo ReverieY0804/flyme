@@ -55,29 +55,60 @@ jobs:
           ls "$SDK/platforms" || true
           ls "$SDK/build-tools" || true
 
+      # 生成一次性 debug keystore 给 release 构建签名。
+      # 未签名的 release APK 无法安装，所以 CI 必须签名；
+      # 这个 keystore 只是每次运行临时生成的，不做长期分发用途。
+      - name: Generate signing keystore
+        run: |
+          set -euo pipefail
+          KEYSTORE="$RUNNER_TEMP/release.keystore"
+          keytool -genkeypair -noprompt \
+            -keystore "$KEYSTORE" \
+            -storetype PKCS12 \
+            -alias androiddebugkey \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass android -keypass android \
+            -dname "CN=Flyme OTA CI, OU=CI, O=flyme-ota, L=NA, S=NA, C=CN"
+          echo "FLYME_KEYSTORE=$KEYSTORE" >> "$GITHUB_ENV"
+          echo "FLYME_KEYSTORE_PASSWORD=android" >> "$GITHUB_ENV"
+          echo "FLYME_KEY_ALIAS=androiddebugkey" >> "$GITHUB_ENV"
+          echo "FLYME_KEY_PASSWORD=android" >> "$GITHUB_ENV"
+          ls -l "$KEYSTORE"
+
       # 三个工程都没有 gradle wrapper，用 setup-gradle 提供的 gradle 直接构建
       - name: Build ${{ matrix.module }}
         working-directory: ${{ matrix.module }}
-        run: gradle assembleDebug --no-daemon --console=plain
+        run: gradle assembleRelease --no-daemon --console=plain
 
       - name: Collect APK
         run: |
           set -euo pipefail
-          SRC="${{ matrix.module }}/app/build/outputs/apk/debug/app-debug.apk"
-          if [ ! -f "$SRC" ]; then
-            echo "::error::APK not found at $SRC"
+          APK=$(find "${{ matrix.module }}/app/build/outputs/apk/release" -name '*.apk' -type f | head -n 1)
+          if [ -z "$APK" ]; then
+            echo "::error::no release APK produced"
             find "${{ matrix.module }}/app/build/outputs" -name '*.apk' || true
             exit 1
           fi
+          echo "source: $APK"
           mkdir -p out
-          cp "$SRC" "out/${{ matrix.module }}-debug.apk"
+          cp "$APK" "out/${{ matrix.module }}.apk"
           ls -l out/
+
+      - name: Verify APK is signed
+        run: |
+          set -euo pipefail
+          APK="out/${{ matrix.module }}.apk"
+          if ! unzip -l "$APK" | grep -qE 'META-INF/(CERT|.*\.(RSA|DSA|EC))'; then
+            echo "::error::$APK does not look signed"
+            exit 1
+          fi
+          echo "$APK is signed"
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.module }}-apk
-          path: out/${{ matrix.module }}-debug.apk
+          path: out/${{ matrix.module }}.apk
           if-no-files-found: error
           retention-days: 30
 

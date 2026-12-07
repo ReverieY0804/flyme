@@ -291,5 +291,21 @@ python tools\analyze_launcher_apk.py C:\path\to\FlymeLauncher.apk
 3. 冻结 Flyme 桌面需要 root；Home 重定向是纯 hook，不需要 root。
 4. **编译与产物**：三个模块均已实际编译成功并检查过产物（见第 4 节）；仍未在真机上装过，
    也还没做 LSPosed 作用域实测。
-5. **自动化**：`.github/workflows/release.yml` 会在推送 `v*` tag 时自动编译三个 APK
+5. **自动化**：`.github/workflows/release.yml` 会在推送 `v*` tag 时自动编译三个 **release** APK
    并挂到 GitHub Release；本地构建产物不上传仓库（`.gitignore` 已排除 `**/build`）。
+
+### 关于 APK 签名
+
+Release 页里的 APK 由 CI 用**每次临时生成的 keystore** 签名（口令均为 `android`），
+目的是让 release 构建可安装 —— 不是正式的发布密钥，**不要拿它做长期分发**。
+三个工程的 `app/build.gradle` 都支持通过环境变量注入自己的签名：
+
+```powershell
+$env:FLYME_KEYSTORE          = 'C:\path\to\your.jks'
+$env:FLYME_KEYSTORE_PASSWORD = '<storepass>'
+$env:FLYME_KEY_ALIAS         = '<alias>'
+$env:FLYME_KEY_PASSWORD      = '<keypass>'
+```
+
+未设置 `FLYME_KEYSTORE` 时，`assembleRelease` 产出的是**未签名** APK（能编译，装不上），
+本地调试请用 `assembleDebug`。
