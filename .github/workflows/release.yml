@@ -35,14 +35,25 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Accept SDK licenses
-        run: yes | sdkmanager --licenses > /dev/null 2>&1 || true
-
-      - name: Install platform 34
-        run: sdkmanager "platforms;android-34" "build-tools;34.0.0" > /dev/null
+      # Ubuntu runner 自带 Android SDK，直接用环境变量而不是第三方 action
+      - name: Install Android platform 34
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          if [ -z "$SDK" ] || [ ! -d "$SDK" ]; then
+            echo "::error::Android SDK not found (ANDROID_HOME=$SDK)"
+            exit 1
+          fi
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "SDK: $SDK"
+          ls "$SDK" || true
+          SDKMANAGER="$(command -v sdkmanager || echo "$SDK/cmdline-tools/latest/bin/sdkmanager")"
+          echo "sdkmanager: $SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+          "$SDKMANAGER" "platforms;android-34" "build-tools;34.0.0" > /dev/null
+          echo "--- installed:"
+          ls "$SDK/platforms" || true
+          ls "$SDK/build-tools" || true
 
       # 三个工程都没有 gradle wrapper，用 setup-gradle 提供的 gradle 直接构建
       - name: Build ${{ matrix.module }}
