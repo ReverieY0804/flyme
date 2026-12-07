@@ -1,0 +1,99 @@
+name: Build & Release
+
+# 推 tag（v*）时编译三个模块并把 APK 挂到 GitHub Release。
+# 也可在 Actions 页面手动触发（只产出 artifact，不建 Release）。
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        module: [FlymeDesk, FlymeTakeover, MagicDrawer]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Accept SDK licenses
+        run: yes | sdkmanager --licenses > /dev/null 2>&1 || true
+
+      - name: Install platform 34
+        run: sdkmanager "platforms;android-34" "build-tools;34.0.0" > /dev/null
+
+      # 三个工程都没有 gradle wrapper，用 setup-gradle 提供的 gradle 直接构建
+      - name: Build ${{ matrix.module }}
+        working-directory: ${{ matrix.module }}
+        run: gradle assembleDebug --no-daemon --console=plain
+
+      - name: Collect APK
+        run: |
+          set -euo pipefail
+          SRC="${{ matrix.module }}/app/build/outputs/apk/debug/app-debug.apk"
+          if [ ! -f "$SRC" ]; then
+            echo "::error::APK not found at $SRC"
+            find "${{ matrix.module }}/app/build/outputs" -name '*.apk' || true
+            exit 1
+          fi
+          mkdir -p out
+          cp "$SRC" "out/${{ matrix.module }}-debug.apk"
+          ls -l out/
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.module }}-apk
+          path: out/${{ matrix.module }}-debug.apk
+          if-no-files-found: error
+          retention-days: 30
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download all APKs
+        uses: actions/download-artifact@v4
+        with:
+          pattern: '*-apk'
+          path: assets
+          merge-multiple: true
+
+      - name: List assets
+        run: ls -lh assets/
+
+      - name: Create / update release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: assets/*.apk
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

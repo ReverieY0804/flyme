@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Find ELF files inside a decoded Flyme chunk and try to carve them out.
 
-Each xz op of R:\\update.zip decodes to 2 MiB.  Data blocks of that chunk are *not*
+Each xz op of the Flyme 12.7 OTA zip decodes to 2 MiB.  Data blocks of that chunk are *not*
 plain image bytes: they carry xz stubs, LZMA2 fragments and text ("command",
 "hunked_cb"), which is what compressed and/or offset-shifted payloads look like.
 If a block holds a .so, the first bytes still look like an ELF header.

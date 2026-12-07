@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Locate every container inside a decoded chunk and measure the stride pattern.
 
-Facts gathered so far (all reproducible on R:\\update.zip):
+Facts gathered so far (all reproducible on the Flyme 12.7 OTA zip):
     every decoded xz op is 0x200000 bytes and contains many
     [u16 length][payload] containers, where the *second* byte family uses a
     big-endian length.  Slot n of a chunk starts at n*0x2000.

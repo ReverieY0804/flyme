@@ -5,7 +5,7 @@ Flyme 12.7 ships EROFS with filesystem id `-C2963` (super block extra byte 0x07)
 mainline kernel `-C0100`.  That is why stock `erofs-utils`/`fsck.erofs` refuse the image:
 blkszbits/root_nid/ino/uid/gid/nlink are packed differently.  The 512-byte-block meta
 format, chunk format and compression cluster layout stay the same; only the inode side
-differs.  Reverse engineered from R:\\update.zip (system_ext: 512 B blocks, no compression,
+differs.  Reverse engineered from the Flyme 12.7 OTA zip (system_ext: 512 B blocks, no compression,
 root dir with 17 real entries, name length table 2..7 bytes like `appbinetc`).
 
 State: parsing of the super block and the root directory works, inode field order is still

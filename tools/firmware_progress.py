@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Summary of every fact we could verify about R:\\update.zip, in one run.
+"""Summary of every fact we could verify about a Flyme OTA zip, in one run.
 
 Prints, in order:
   1. payload header + data section start (the thing generic dumpers get wrong)
@@ -8,7 +8,8 @@ Prints, in order:
   4. every com.meizu.* package name found in the first system chunks
   5. conclusion lines: what works, what does not
 
-Usage:  python tools/firmware_progress.py R:\\update.zip
+Usage:  python tools/firmware_progress.py <update.zip>
+        (or set FLYME_OTA; see tools/ota_path.py)
 """
 import lzma
 import os
@@ -19,8 +20,10 @@ import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
+sys.path.insert(0, HERE)
 
 from importlib.util import spec_from_file_location, module_from_spec  # noqa: E402
+from ota_path import resolve_ota_path  # noqa: E402
 
 spec = spec_from_file_location('flyme_payload', os.path.join(HERE, '..', 'flyme_payload.py'))
 fp = module_from_spec(spec)
@@ -31,7 +34,7 @@ SB = bytes([0xE2, 0xE1, 0xF5, 0xE0])
 
 
 def main():
-    zip_path = sys.argv[1] if len(sys.argv) > 1 else r'R:\update.zip'
+    zip_path = resolve_ota_path(sys.argv[1:])
     pl = fp.Payload(zip_path)
     zf = zipfile.ZipFile(zip_path)
     with zf.open('payload.bin') as f:

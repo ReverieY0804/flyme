@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Follow the container chain inside a decoded Flyme chunk.
 
-Discovery chain (all reproducible on R:\\update.zip):
+Discovery chain (all reproducible on the Flyme 12.7 OTA zip):
 
   payload.bin
     └─ xz stream                    -> exactly 0x200000 bytes  (one "chunk")

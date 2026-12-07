@@ -2,7 +2,7 @@
 """
 Flyme (Meizu) full OTA payload.bin unpacker.
 
-Findings from R:\\update.zip (Meizu 22 / Flyme 12.7.0.0A / Android 16, A/B full OTA):
+Findings from the Flyme 12.7 OTA zip (Meizu 22 / Flyme 12.7.0.0A / Android 16, A/B full OTA):
   * payload.bin header  : "CrAU" + u64 version(2) + u64 manifest_size + u32 metadata_sig_size
   * manifest            : AOSP DeltaArchiveManifest, key extension fields used by Flyme:
         field 1  : payload signature (protobuf Signature{version, data})   <- signed

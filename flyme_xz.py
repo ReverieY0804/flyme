@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Flyme xz-variant decoder (v5).
 
-R:\\update.zip = Meizu 22 / Flyme 12.7.0.0A / Android 16 full OTA.
+the Flyme 12.7 OTA zip = Meizu 22 / Flyme 12.7.0.0A / Android 16 full OTA.
 
 Manifest facts (all verified against the signed manifest data_sha256):
   * every install op declares data_type REPLACE_ZSTD, but the stored bytes are xz streams

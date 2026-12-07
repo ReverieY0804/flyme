@@ -5,16 +5,20 @@ Two things are checked:
 
   1. data section starts at  24 + manifest_size + metadata_sig_size
      (the stock "payload starts at 24" assumption shifts every op by 300 391 bytes on
-      R:\\update.zip, which is why generic payload_dumpers fail on Flyme OTAs)
+      the Flyme 12.7 image, which is why generic payload_dumpers fail on Flyme OTAs)
   2. every op's stored bytes hash to the manifest's data_sha256
 
-Usage:  python tools/verify_payload_offsets.py R:\\update.zip [partition ...]
+Usage:  python tools/verify_payload_offsets.py <update.zip> [partition ...]
+        (or set FLYME_OTA; see tools/ota_path.py)
 """
 import hashlib
 import os
 import struct
 import sys
 import zipfile
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from ota_path import resolve_ota_path  # noqa: E402
 
 MAGIC = b'CrAU'
 
@@ -30,7 +34,7 @@ def read_header(zf):
 
 
 def main():
-    zip_path = sys.argv[1] if len(sys.argv) > 1 else r'R:\update.zip'
+    zip_path = resolve_ota_path(sys.argv[1:])
     zf = zipfile.ZipFile(zip_path)
     version, msize, sig = read_header(zf)
     data_start = 24 + msize + sig
@@ -47,7 +51,9 @@ def main():
     spec.loader.exec_module(fp)
     pl = fp.Payload(zip_path)
     assert pl.data_start == data_start, 'parser and verifier disagree'
-    names = sys.argv[2:] or [p['name'] for p in pl.partitions if p['size'] < 100 * 1024 * 1024]
+    # Positional args after the zip path are partition names.
+    requested = [a for a in sys.argv[1:] if not a.startswith('-')][1:]
+    names = requested or [p['name'] for p in pl.partitions if p['size'] < 100 * 1024 * 1024]
     ok = bad = 0
     for p in pl.partitions:
         if p['name'] not in names:

@@ -2,7 +2,7 @@
 """Helper for turning a Flyme desktop APK into module calibration values.
 
 The module projects intentionally contain **no hard-coded Flyme class names**, because
-the desktop APK could not be extracted from R:\\update.zip (see docs).  The moment you have
+the desktop APK could not be extracted from the Flyme 12.7 OTA zip (see docs).  The moment you have
 the APK - pulled from a phone, exported from the theme store, or downloaded from a mirror -
 run this script and paste the output into the three candidate arrays:
 

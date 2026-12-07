@@ -1,23 +1,36 @@
-# Flyme 桌面定制 · 两个 LSPosed 模块
+# Flyme 桌面定制 · 三个模块 + 固件分析工具链
 
-针对 **魅族 22 / Flyme 12.7.0.0A / Android 16** 的刷机包（`R:\update.zip`）分析后写的两个模块工程，
-基于 **libxposed API 102**（LSPosed 新版框架 / SukiSU 环境下同样可用）。
+针对 **魅族 22 / Flyme 12.7.0.0A / Android 16** 的刷机包分析后写的两个 LSPosed 模块工程，
+外加一个**不依赖任何 ROM** 的独立抽屉 App。模块基于 **libxposed API 102**
+（LSPosed 新版框架 / SukiSU 环境下同样可用）。
 
 ```
 flyme-ota/
-├─ FlymeDesk/          模块①：Flyme 桌面抽屉 / 图标布局定制
-├─ FlymeTakeover/      模块②：第三方桌面接管 Flyme 桌面
+├─ FlymeDesk/          模块①：Flyme 桌面抽屉 / 图标布局定制      [需 LSPosed + Flyme]
+├─ FlymeTakeover/      模块②：第三方桌面接管 Flyme 桌面          [需 LSPosed]
+├─ MagicDrawer/        独立抽屉 App，不依赖 ROM                 [普通安装，无需 LSPosed]
 ├─ tools/              固件分析与校准工具（python）
 ├─ flyme_payload.py    Flyme OTA payload 解析器（已验证）
 ├─ flyme_xz.py         单个 op 的解码器（xz / bz2 / 原始块）
 └─ docs/               分析笔记
 ```
 
+## 三个模块怎么选
+
+| 你的情况 | 用哪个 |
+|---|---|
+| 魅族手机跑 Flyme 12，想改桌面网格 / 图标 / 抽屉 | **FlymeDesk** |
+| 魅族手机想把 Flyme 桌面换掉 | **FlymeTakeover** |
+| 小米 / OPPO / vivo / 任意 ROM，只想要一个抽屉入口 | **MagicDrawer** |
+
+> 前两个靠 hook **Flyme 桌面进程**，类名被混淆且随版本变化，必须先按第 5 节校准；
+> 换一台非魅族机器就用不了。MagicDrawer 是独立 App，任何 ROM 都能装。
+
 ---
 
 ## 0. 先说结论：这个刷机包是什么
 
-我对 `R:\update.zip`（8.39 GB）做了完整解析，确认：
+我对 `<update.zip>`（8.39 GB）做了完整解析，确认：
 
 | 项目 | 值 |
 |---|---|
@@ -99,13 +112,74 @@ TRACE 开关与日志查看、恢复默认。
 
 ---
 
+## 2.5 模块③：MagicDrawer（独立抽屉 App）
+
+**不 hook 任何桌面进程，也不需要 LSPosed。** 装上就是普通 App，任何 ROM
+（Flyme / 澎湃 / ColorOS / OriginOS / 类原生）都能用。
+
+### 为什么要有它
+
+模块①② 靠 hook Flyme 桌面实现，代价是：类名被混淆、随版本变化、换 ROM 就失效。
+MagicDrawer 走的是相反路线 —— **自己画抽屉**，用一个独立 Activity + 毛玻璃层
+承载全部界面，所以它跟"当前是什么桌面"完全无关。
+
+代价也要说清楚：它**不会修改桌面本身的图标大小 / 每行列数 / 背景模糊**，
+只是在系统之上多提供一个抽屉入口。想要"原地改桌面"仍然得用模块①。
+
+### 功能
+
+| 功能 | 实现 |
+|---|---|
+| 抽屉本体 | `DrawerActivity` + `GlassView`（玻璃拟态、背景模糊） |
+| 应用列表 | `AppList` 用 `PackageManager` 枚举 `CATEGORY_LAUNCHER`，不依赖桌面数据 |
+| 手势唤起 | `GestureService` —— 三指上滑/下滑、双指上滑、双指外拉、双击边缘、长按边缘，可自由组合 |
+| 悬浮球 | `FloatingService` 常驻悬浮球，点击展开抽屉 |
+| 无障碍唤起 | `DrawerAccessibilityService`（可选，默认不启用） |
+| 自定义背景 | 相册选图，拷到 App 私有目录后作为抽屉背景 |
+| 外观参数 | 图标大小、每行 4/5/6 个、窗口高度百分比、文字颜色、模糊强度、玻璃效果 |
+
+参数全部集中在 `DrawerConfig`，持久化在 `SharedPreferences("magic_drawer")`。
+
+### 构建
+
+```powershell
+cd flyme-ota
+build-all.cmd
+# 产物：MagicDrawer\app\build\outputs\apk\debug\app-debug.apk
+```
+
+或手动：
+
+```powershell
+$env:JAVA_HOME='<你的 JDK 17 目录>'
+$gradle = '<你的 gradle 8.9>\bin\gradle.bat'
+cd MagicDrawer
+& $gradle assembleDebug
+```
+
+### 安装
+
+1. 安装 APK
+2. 首次打开会请求**悬浮窗权限**（`SYSTEM_ALERT_WINDOW`），必须给，否则手势和悬浮球都不工作
+3. 在设置页选择唤起方式（手势 / 悬浮球 / 无障碍）
+4. Android 13+ 需额外允许**通知权限**，否则前台服务通知不显示
+
+### 已知限制
+
+- `ModuleMain.java` 里有一条写死的小米桌面 prefs 路径（`com.miui.home`），
+  只影响"图标大小"这一个可选功能，在其他 ROM 上会静默失败，不影响抽屉本身
+- 手势层是在屏幕四周铺透明触摸区实现的，**可能和系统返回手势抢触摸**，
+  冲突时优先用悬浮球唤起
+
+---
+
 ## 3. 可验证的部分：固件解析工具
 
 | 脚本 | 作用 | 状态 |
 |---|---|---|
-| `flyme_payload.py report R:\update.zip` | 打印版本/分区表/动态分区组/分区大小/压缩类型 | ✅ 已验证 |
-| `flyme_payload.py verify R:\update.zip <分区...>` | 用签名 manifest 的 sha256 逐个校验 op | ✅ 1287/1287 通过 |
-| `flyme_payload.py extract R:\update.zip <分区>` | 导出 xz→镜像（2 MiB 块级） | ⚠️ 块内容器未串通，见下 |
+| `flyme_payload.py report <update.zip>` | 打印版本/分区表/动态分区组/分区大小/压缩类型 | ✅ 已验证 |
+| `flyme_payload.py verify <update.zip> <分区...>` | 用签名 manifest 的 sha256 逐个校验 op | ✅ 1287/1287 通过 |
+| `flyme_payload.py extract <update.zip> <分区>` | 导出 xz→镜像（2 MiB 块级） | ⚠️ 块内容器未串通，见下 |
 | `tools/check_modules.py <项目根>` | 两个模块的 Java/XML 结构自检（括号、类名、资源键） | ✅ 通过 |
 | `tools/scan_flyme_apk.py` | 扫描镜像里的 `com.meizu.*`、Launcher 类名 | ✅ |
 | `tools/apk_names_from_image.py` | 从镜像里找 APK 文件名 | ✅ |
@@ -117,8 +191,8 @@ TRACE 开关与日志查看、恢复默认。
 | `tools/probe_container_stride.py` | 两种字节序的 `[u16 长度][负载]` 记录覆盖率 | ✅ 覆盖约 20% |
 | `tools/unpack_flyme_block.py` | 打印 2 MiB 块的块表 | ✅ |
 | `tools/probe_embedded_xz.py` | 块内嵌 xz 头的定位与家族统计 | ✅ 每块都有，但 stub 被变换，解不开 |
-| `tools/verify_payload_offsets.py R:\update.zip` | 自检数据区起点 + 小分区全部 op 的哈希 | ✅ 223/223 |
-| `tools/firmware_progress.py R:\update.zip` | 一条命令打印所有已验证事实 + 当前结论 | ✅ 可复现 |
+| `tools/verify_payload_offsets.py <update.zip>` | 自检数据区起点 + 小分区全部 op 的哈希 | ✅ 223/223 |
+| `tools/firmware_progress.py <update.zip>` | 一条命令打印所有已验证事实 + 当前结论 | ✅ 可复现 |
 | `tools/probe_record_framing.py <chunk>` | 按 `[u16 长度][负载]` 反推记录边界，定位 dex 字符串所在记录 | ✅ 已定位（无 CRC 校验，无法自证） |
 | `tools/analyze_launcher_apk.py <apk>` | 从桌面 APK 里挖 drawer/grid/icon 类名，直接用于校准 | ✅ 已用已知 APK 验证 |
 | `tools/objective_audit.py` | 按目标逐条自评（PASS / BLOCKED）+ 跑验收 | ✅ 11 条：10 PASS / 1 BLOCKED |
@@ -132,28 +206,36 @@ TRACE 开关与日志查看、恢复默认。
 
 ### 构建
 
-**已实测通过**：两个模块都用 Gradle 8.9 + Microsoft OpenJDK 17 + Android SDK 34 编出了可安装的 APK
-（`app-debug.apk`，FlymeDesk 61 KB / FlymeTakeover 35 KB，入口类 `...xposed.ModuleMain` 已确认在 dex 里，
-LSPosed 识别用的 `MODULE_SETTINGS` 分类和 `XposedProvider` 都在 manifest 里）。
+**已实测通过**：三个模块都用 Gradle 8.9 + Microsoft OpenJDK 17 + Android SDK 34 编出了可安装的 APK
+（FlymeDesk 63 KB / FlymeTakeover 41 KB / MagicDrawer 12 MB；LSPosed 入口类 `...xposed.ModuleMain`
+已确认在 dex 里，识别用的 `MODULE_SETTINGS` 分类和 `XposedProvider` 都在 manifest 里）。
 
 最省事：
 
 ```powershell
 cd flyme-ota
-build-all.cmd                 # 自动下载 Gradle 8.9 + JDK 17 到 R:\，然后编译两个工程
+build-all.cmd                 # 自动下载 Gradle 8.9 + JDK 17，然后编译三个工程
 build-all.cmd release         # 出 release 版本
 ```
 
 或者手动（需要 JDK 17 + Android SDK）：
 
 ```powershell
-$env:JAVA_HOME='R:\jdk\jdk-17.0.13+11'
-cd flyme-ota\FlymeDesk;  R:\gradle_dist\gradle-8.9\bin\gradle.bat assembleDebug
-cd ..\FlymeTakeover;     R:\gradle_dist\gradle-8.9\bin\gradle.bat assembleDebug
+$env:JAVA_HOME='<你的 JDK 17 目录>'
+$gradle = '<你的 gradle 8.9>\bin\gradle.bat'
+cd flyme-ota\FlymeDesk;  & $gradle assembleDebug
+cd ..\FlymeTakeover;     & $gradle assembleDebug
+cd ..\MagicDrawer;       & $gradle assembleDebug
 ```
 
-两个工程都是纯 Java + `io.github.libxposed:api:102.0.0`（`compileOnly`，不打进 APK），
-不依赖 AndroidX，离线也能编译。
+三个工程都是纯 Java。FlymeDesk / FlymeTakeover 依赖 `io.github.libxposed:api:102.0.0`
+（`compileOnly`，不打进 APK），不依赖 AndroidX；MagicDrawer 是普通 App，
+额外用 appcompat / cardview / recyclerview，同样把 libxposed 声明为 `compileOnly`。
+
+> `build-all.cmd` 首次运行会把 JDK 17 与 Gradle 8.9 下载到
+> `%USERPROFILE%\.flyme-build`（可用环境变量 `FLYME_BUILD_HOME` 改），
+> 并且会校验 Android SDK 位置（默认 `%LOCALAPPDATA%\Android\Sdk`，
+> 可用 `FLYME_SDK` 覆盖）。不修改 PATH，不装系统级组件。
 
 > 踩过的坑（已修）：Windows 上 PowerShell 的 `Set-Content -Encoding utf8` 会写 UTF-8 **BOM**，
 > Groovy 解析 build.gradle 时会报 `Unexpected character`；另外中文注释被 GBK 误解码会把下一行注释吃掉，
@@ -207,5 +289,7 @@ python tools\analyze_launcher_apk.py C:\path\to\FlymeLauncher.apk
    `[u16 长度][负载]` 记录两种字节序混用、槽大小 32 KiB、桌名表在 +0x800，
    探针工具都在 `tools/probe_*.py`，下一步按覆盖率把记录边界对齐即可。
 3. 冻结 Flyme 桌面需要 root；Home 重定向是纯 hook，不需要 root。
-4. **编译与产物**：两个模块已实际编译成功并检查过产物（见第 4 节）；仍未在真机上装过，
+4. **编译与产物**：三个模块均已实际编译成功并检查过产物（见第 4 节）；仍未在真机上装过，
    也还没做 LSPosed 作用域实测。
+5. **自动化**：`.github/workflows/release.yml` 会在推送 `v*` tag 时自动编译三个 APK
+   并挂到 GitHub Release；本地构建产物不上传仓库（`.gitignore` 已排除 `**/build`）。

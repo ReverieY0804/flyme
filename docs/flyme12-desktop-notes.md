@@ -6,7 +6,7 @@
 
 | 项目 | 结论 | 复现 |
 |---|---|---|
-| payload 头 | `CrAU` + u64 version(2) + u64 manifest_size + u32 metadata_sig_size | `flyme_payload.py report R:\update.zip` |
+| payload 头 | `CrAU` + u64 version(2) + u64 manifest_size + u32 metadata_sig_size | `flyme_payload.py report <update.zip>` |
 | 数据区起点 | **`24 + manifest_size + metadata_sig_size`** = 300 415（不是 24） | `tools/verify_payload_offsets.py` |
 | 修正后校验 | 小分区全部 op 的 sha256 与签名 manifest 的 `data_sha256` 一致（223/223） | 同上 |
 | 分区数 | 41，动态分区组 `qti_dynamic_partitions`（7 个分区，max 12 880 707 584） | `report` |
@@ -39,8 +39,9 @@
 复现：
 
 ```powershell
-python tools/calibrate_block_table.py  R:\_ota_work\chunks\*.xz
-python tools/unpack_flyme_block.py     R:\_ota_work\chunks\system_ext_000.xz
+# chunks 目录由 flyme_payload.py extract 产出，路径按你自己的解包位置填
+python tools/calibrate_block_table.py  <chunks>\*.xz
+python tools/unpack_flyme_block.py     <chunks>\system_ext_000.xz
 ```
 
 ### 已读出的 EROFS 几何（来自超级块）
@@ -71,7 +72,7 @@ system_ext 的根目录名长度表（+0x800）可见 17 个目录：`app bin et
 
 ## 5. 桌面相关字符串（从已解出的块里抓到的真实内容）
 
-一条命令复现全部：`python tools/firmware_progress.py R:\update.zip`
+一条命令复现全部：`python tools/firmware_progress.py <update.zip>`
 
 在 system 分区前 40 个块里扫到的 `com.meizu.*` / `com/meizu/*`：
 

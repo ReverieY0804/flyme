@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Decode the EROFS extended-boot "side" data that Flyme embeds in each xz chunk.
 
-We learned from the extracted chunks of R:\\update.zip:
+We learned from the extracted chunks of the Flyme 12.7 OTA zip:
 
   * every xz op decodes to exactly 2 MiB and starts with a fake "chunk descriptor"
         +0  u32  type-ish   (0x00010622 / 0x00010422 / 0x00010012 / 0x00010000)

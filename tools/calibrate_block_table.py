@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Statistically calibrate the field offsets of Flyme's 16-entropy block header.
 
-Ground truth (sampled from chunks of R:\\update.zip):
+Ground truth (sampled from chunks of the Flyme 12.7 OTA zip):
     * every decoded xz op is exactly 0x200000 = 64 * 0x2000 bytes
     * the first 0x1000 bytes are a descriptor table, 16 bytes per entry
     * for blocks that hold plain image data the last u32 of an entry is the

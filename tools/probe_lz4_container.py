@@ -9,13 +9,20 @@ stream, which stock update_engine rejects ("unknown frame descriptor").
 
 This script tests the candidate container layouts and reports which (if any) reproduce
 the per-operation data_sha256 from the *signed* manifest, i.e. which one yields real plaintext.
+
+Usage:  python tools/probe_lz4_container.py [update.zip] [partition ...]
+        (or set FLYME_OTA; see tools/ota_path.py)
 """
 import hashlib
 import io
 import lzma
+import os
 import struct
 import sys
 import zlib
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from ota_path import resolve_ota_path  # noqa: E402
 
 import zstandard as zstd
 
@@ -86,8 +93,9 @@ def main():
     fp = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(fp)
 
-    zip_path = sys.argv[1] if len(sys.argv) > 1 else r'R:\update.zip'
-    names = sys.argv[2:] or ['vbmeta']
+    zip_path = resolve_ota_path(sys.argv[1:])
+    requested = [a for a in sys.argv[1:] if not a.startswith('-')][1:]
+    names = requested or ['vbmeta']
     pl = fp.Payload(zip_path)
     wins = 0
     for name in names:

@@ -3,7 +3,7 @@
 
 Without a working EROFS reader we can still mine the raw chunk:
 
-  * every xz op of R:\\update.zip decodes to exactly 2 MiB (64 x 32 KiB slots);
+  * every xz op of the Flyme 12.7 OTA zip decodes to exactly 2 MiB (64 x 32 KiB slots);
     slot #0 of the first op carries:
         [0:0x80]   slot header
         [0x400:]   real EROFS super block (magic e2 e1 f5 e0, blocks = image size)

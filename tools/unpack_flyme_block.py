@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """打包脚本：用服务器替换表 + LZ4 编码器试解 Flyme 的 2 MiB 压缩块。
 
-用途：验证我们对 R:\\update.zip 里 xz 块内部格式的推断 ——
+用途：验证我们对 the Flyme 12.7 OTA zip 里 xz 块内部格式的推断 ——
 每个 xz op 解出 2 MiB，前 0x400~0x500 字节是块头，之后是 64 个 32 KiB 块的
 LZ4/Zstd 混合流。如果找到正确的字典来源（Flyme 用的“固定字典”）就能完整还原 EROFS，
 进而正常解包 system / system_ext / product。

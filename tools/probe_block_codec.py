@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Probe the LZ4-family decompressor used inside a Flyme 2 MiB block.
 
-Block layout (from R:\\update.zip, system_ext chunk 0 = file header block):
+Block layout (from the Flyme 12.7 OTA zip, system_ext chunk 0 = file header block):
 
     +0x000  ... 16-byte table entries ...  (absolute partition offsets in the last u32)
     +0x400  EROFS super block          e2 e1 f5 e0 ...
